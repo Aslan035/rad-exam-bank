@@ -1,9 +1,13 @@
 :root { --fg:#1d2433; --muted:#4f5869; --line:#d0d6e0; --accent:#1b6fd1; --accent-strong:#1559a8; --ok:#17703d; --bad:#a0281c; --warn:#8f5500; --bg:#f6f7f9; }
 /* 這頁只做淺色：明講 color-scheme，避免深色模式下選單變成白字白底 */
-:root { color-scheme: light; }
-:root[data-theme=dark], :root[data-theme=light] { color-scheme: light; }
+/* Android Chrome 的自動深色模式會把輸入框文字改淡：用 only light 告訴瀏覽器不要自動轉深色 */
+:root { color-scheme: only light; }
+:root[data-theme=dark], :root[data-theme=light] { color-scheme: only light; }
 * { box-sizing: border-box; min-width:0; }
 select, option, optgroup { color:var(--fg); background-color:#fff; }
+/* 所有輸入框：字色、游標、提示字都明講，不靠瀏覽器預設 */
+input, textarea, select { color:var(--fg); -webkit-text-fill-color:var(--fg); caret-color:var(--fg); background-color:#fff; opacity:1; }
+input::placeholder, textarea::placeholder { color:#6b7383; -webkit-text-fill-color:#6b7383; opacity:1; }
 body { margin:0; font-family: -apple-system, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif; color:var(--fg); background:var(--bg); font-size:var(--fs, 17px); line-height:1.6; }
 button { font-family:inherit; }
 button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
@@ -195,3 +199,40 @@ body[data-mode="practice"].running main { padding-bottom:96px; }
 .st-recent .d { color:var(--muted); font-variant-numeric:tabular-nums; }
 .st-recent .tt { font-weight:600; flex:1 1 220px; }
 .st-recent .sc, .st-recent .tm { font-variant-numeric:tabular-nums; }
+
+/* 錯誤回報 */
+.marks .report { margin-left:auto; display:inline-flex; align-items:center; min-height:40px; padding:4px 12px; border-radius:20px; border:1px solid var(--line); background:#fff; color:var(--muted); font-size:15px; text-decoration:none; }
+.marks .report:hover { border-color:var(--bad); color:var(--bad); }
+.marks .report:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+
+/* 考點與歷年同類題 */
+.topicbox { margin-top:12px; padding:10px 12px; background:#f3f6fb; border:1px solid var(--line); border-radius:8px; }
+.topic-line { display:flex; flex-wrap:wrap; gap:4px 10px; align-items:baseline; }
+.topic-line b, .sim-head b { color:var(--accent-strong); font-size:15px; }
+.sim-head { display:flex; flex-wrap:wrap; gap:4px 10px; align-items:baseline; margin-top:8px; }
+.sim-head span, .sim-none { font-size:14px; color:var(--muted); margin:4px 0 0; }
+.simlist { list-style:none; padding:0; margin:6px 0 0; display:flex; flex-wrap:wrap; gap:6px; }
+.simbtn { font:inherit; font-size:15px; padding:6px 10px; min-height:44px; border-radius:8px; border:1px solid var(--accent); background:#fff; color:var(--accent-strong); cursor:pointer; }
+.simbtn:hover { background:#e8f0fb; }
+.simbox { text-align:left; width:min(720px,94vw); }
+.simbody { max-height:70vh; overflow:auto; }
+.simbody .exp { display:block; }
+.simopts .opt { cursor:default; }
+.simopts .opt.correct { background:#e5f5ec; border-color:var(--ok); color:var(--ok); font-weight:600; }
+.simopts .opt.correct .mark::before { content:"✓"; }
+#sim-close { font-size:16px; padding:8px 16px; min-height:44px; border-radius:8px; border:1px solid var(--accent); background:#fff; color:var(--accent-strong); }
+
+/* 考點趨勢 */
+.sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+.tsub { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px; }
+.tsub button { font-size:15px; padding:6px 12px; min-height:44px; border-radius:8px; border:1px solid var(--line); background:#fff; color:var(--fg); }
+.tsub button[aria-pressed="true"] { background:var(--accent-strong); border-color:var(--accent-strong); color:#fff; font-weight:700; }
+.st-table.heat th, .st-table.heat td { padding:6px 6px; }
+.st-table.heat thead th span { display:block; text-align:center; line-height:1.2; }
+.st-table td.hm { text-align:center; min-width:34px; background:rgba(21,89,168,calc(var(--h) * .85)); color:var(--fg); }
+.st-table td.hm[style*="--h:0.6"], .st-table td.hm[style*="--h:0.7"], .st-table td.hm[style*="--h:0.8"], .st-table td.hm[style*="--h:0.9"], .st-table td.hm[style*="--h:1"] { color:#fff; font-weight:700; }
+.st-table tr.sub th { font-weight:400; color:var(--muted); padding-left:18px; }
+.st-table tr.big th { white-space:normal; min-width:150px; }
+.st-table td.tot, .st-table td.avg { font-weight:700; text-align:right; }
+.st-table.top20 tbody th { white-space:normal; min-width:180px; }
+.tlink { font-size:14px; padding:4px 10px; min-height:44px; border-radius:8px; border:1px solid var(--accent); background:#fff; color:var(--accent-strong); }

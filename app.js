@@ -44,6 +44,12 @@
   let sessions = load(SKEY, []); if (!Array.isArray(sessions)) sessions = [];
   const saveSessions = () => store(SKEY, sessions.slice(-500));
   let statsOpen = false; // 總整理頁
+  // ---------- 考點分類與歷年同類題（topics.js）----------
+  const TOP = window.EXAM_TOPICS || { names: {}, labels: {}, clusters: [] };
+  const simOf = {}; // 題目 id → 同一個觀念的其他題 id
+  for (const cl of TOP.clusters) for (const id of cl) simOf[id] = cl.filter((x) => x !== id && byId[x]);
+  const topicName = (c) => TOP.names[c] || '';
+  let trendOpen = false, trendSubj = 0, topicF = ''; // 考點趨勢頁、目前看哪一科、從趨勢頁點進來的考點
   const saveRec = () => store(KEY, rec), savePending = () => store(PKEY, pending), saveMarks = () => store(XKEY, marks);
 
   // 官方答案可能是 "A"、"B/D"、"A/D/AD"、"一律給分"
@@ -63,7 +69,28 @@
   fillSelect($('f-year'), uniq(items.map((i) => i.year)).sort((a, b) => b - a), (v) => v + ' 年');
   fillSelect($('f-exam'), uniq(items.map((i) => i.exam)).sort(), (v) => (v === 1 ? '第一次' : '第二次'));
   fillSelect($('f-subject'), subjects, short);
-  const hay = items.map((i) => i.question + Object.values(i.options).join(''));
+  // 搜尋：題目＋四個選項；全形半形、大小寫視為相同
+  const norm = (x) => String(x).normalize('NFKC').toLowerCase();
+  const hay = items.map((i) => norm(i.question + ' ' + Object.values(i.options).join(' ')));
+  const reEsc = (c) => c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  // 把搜尋字串拆成詞（空白分開），每個詞都要出現；回傳 0 = 不符合、2 = 每個詞都完整出現、1 = 有詞只是字依序出現（中間最多夾 3 個字）
+  let searchCache = { q: null, tokens: [], loose: [] };
+  function prepSearch(q) {
+    if (searchCache.q === q) return searchCache;
+    const tokens = norm(q).split(/\s+/).filter(Boolean);
+    const loose = tokens.map((t) => [...t].length >= 2 ? new RegExp([...t].map(reEsc).join('[^]{0,3}')) : null);
+    return (searchCache = { q, tokens, loose });
+  }
+  function searchScore(n, q) {
+    const { tokens, loose } = prepSearch(q);
+    let exact = true;
+    for (let k = 0; k < tokens.length; k++) {
+      if (hay[n].includes(tokens[k])) continue;
+      if (loose[k] && loose[k].test(hay[n])) { exact = false; continue; }
+      return 0;
+    }
+    return exact ? 2 : 1;
+  }
 
   function toast(msg) {
     const t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); t.textContent = msg;
@@ -146,25 +173,33 @@
     if (!m) return false;
     return mk === 'any' ? !!(m.u || m.r || m.n) : !!m[mk];
   }
-  function idsFor(f) {
-    const ids = [];
+  // 有搜尋字時找全部卷（不看年度、次別、科目）；先找完整出現的題，一題都沒有才改找字依序出現的
+  function idsFor(f, counts) {
+    const exact = [], near = [];
     items.forEach((i, n) => {
-      if ((!f.y || String(i.year) === f.y) && (!f.e || String(i.exam) === f.e) && (!f.s || i.subject === f.s)
-        && matchState(i, f.st) && matchMark(i, f.mk) && (!f.d || i.status === '待確認') && (!f.t || hay[n].includes(f.t))) ids.push(i.id);
+      if (!f.t && ((f.y && String(i.year) !== f.y) || (f.e && String(i.exam) !== f.e) || (f.s && i.subject !== f.s))) return;
+      if (!matchState(i, f.st) || !matchMark(i, f.mk) || (f.d && i.status !== '待確認')) return;
+      if (topicF && !String(TOP.labels[i.id] || '').startsWith(topicF)) return;
+      const sc = f.t ? searchScore(n, f.t) : 2;
+      if (sc === 2) exact.push(i.id); else if (sc === 1) near.push(i.id);
     });
-    return ids;
+    if (f.t && exact.length) near.length = 0; // 有完整相符的題就只列那些；完全找不到才改用「字依序出現」
+    if (counts) { counts.exact = exact.length; counts.near = near.length; }
+    return exact.concat(near);
   }
   function currentSet() {
     const f = filters();
     const isPaper = f.y && f.e && f.s;
-    const extra = f.st || f.mk || f.d || f.t;
+    const extra = f.st || f.mk || f.d || f.t || topicF;
     if (!opened || (!isPaper && !extra)) return null; // 還沒按「開始」：顯示選卷
     const ids = idsFor(f);
     let title;
     if (isPaper && !extra) title = `${examName(f.y, f.e)}・${short(f.s)}`;
     else {
       const parts = [];
-      if (f.y) parts.push(f.y + ' 年'); if (f.e) parts.push(Number(f.e) === 1 ? '第一次' : '第二次'); if (f.s) parts.push(short(f.s));
+      if (topicF) parts.push(`考點：${topicName(topicF) || topicF}（109–115 年）`);
+      if (f.t) parts.push('全部卷');
+      else { if (f.y) parts.push(f.y + ' 年'); if (f.e) parts.push(Number(f.e) === 1 ? '第一次' : '第二次'); if (f.s) parts.push(short(f.s)); }
       if (f.st) parts.push($('f-state').selectedOptions[0].textContent);
       if (f.mk) parts.push($('f-mark').selectedOptions[0].textContent);
       if (f.d) parts.push('待確認'); if (f.t) parts.push(`搜尋「${f.t}」`);
@@ -198,10 +233,42 @@
     if (!g.k) return `<b class="v-bad">✗ 沒有作答，算答錯</b>。正確答案是 ${right}，已收進錯題本。`;
     return `<b class="v-bad">✗ 答錯了</b>，你選 ${g.k}，正確答案是 ${right}。已收進錯題本。`;
   }
+  // 錯誤回報：開 Google 表單，「題目」欄（entry.1983275513）自動帶入卷別、題號和題目編號
+  const REPORT_FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSdODTvoobPNo3YCxY7n72UaDeTl6F-aRxTlFr_VZFM0Pb0ozA/viewform?usp=pp_url&entry.1983275513=';
+  const reportUrl = (i) => REPORT_FORM + encodeURIComponent(`${examName(i.year, i.exam)}・${short(i.subject)}・第 ${i.no} 題（${i.id}）`);
   function markButtons(i) {
     const m = marks[i.id] || {};
     return `<div class="marks" role="group" aria-label="標記這題">${MARKS.map((x) =>
-      `<button type="button" class="mkbtn ${x.k}" data-act="mark" data-m="${x.k}" aria-pressed="${!!m[x.k]}"><b class="mk ${x.k}" aria-hidden="true">${x.icon}</b>${x.name}</button>`).join('')}</div>`;
+      `<button type="button" class="mkbtn ${x.k}" data-act="mark" data-m="${x.k}" aria-pressed="${!!m[x.k]}"><b class="mk ${x.k}" aria-hidden="true">${x.icon}</b>${x.name}</button>`).join('')}
+      <a class="report" href="${esc(reportUrl(i))}" target="_blank" rel="noopener" aria-label="回報第 ${i.no} 題的錯誤（另開 Google 表單）">⚑ 回報錯誤</a></div>`;
+  }
+  function simLabel(x) { return `${examName(x.year, x.exam)}・${short(x.subject)}・第 ${x.no} 題`; }
+  function topicHtml(i) {
+    const c = TOP.labels[i.id]; if (!c) return '';
+    const sims = (simOf[i.id] || []).map((id) => byId[id]).sort((a, b) => b.year - a.year || b.exam - a.exam);
+    const list = sims.length
+      ? `<ul class="simlist">${sims.map((x) => `<li><button type="button" class="simbtn" data-act="sim" data-sim="${esc(x.id)}">${esc(simLabel(x))}</button></li>`).join('')}</ul>`
+      : '<p class="sim-none">歷年沒有考同一個觀念的題。</p>';
+    return `<div class="topicbox"><div class="topic-line"><b>考點</b><span>${esc(topicName(c))}</span></div>
+      <div class="sim-head"><b>歷年同類題</b>${sims.length ? `<span>${sims.length} 題，點了可以直接看題目和解析</span>` : ''}</div>${list}</div>`;
+  }
+  function simCard(i) {
+    const acc = accepted(i);
+    const opts = ['A', 'B', 'C', 'D'].map((k) => `<li><span class="opt${acc.has(k) ? ' correct' : ''}"><span class="mark" aria-hidden="true"></span>${k}. ${esc(i.options[k])}</span></li>`).join('');
+    const steps = i.explanation.filter((s) => s.label !== '答案').map((s) => `<div class="step"><b>${esc(s.label)}</b><div>${esc(s.text)}</div></div>`).join('');
+    return `<div class="qtext">${esc(i.question)}</div>
+      ${i.figure ? `<img class="fig" loading="lazy" src="${esc(i.figure)}" alt="第 ${i.no} 題附圖">` : ''}
+      <ol class="opts simopts">${opts}</ol>
+      <div class="exp"><div class="ans">官方答案：${esc(i.answer)}${i.answer_note ? `<span class="ans-note">（${esc(i.answer_note)}）</span>` : ''}</div>${steps}
+      ${i.doubt ? `<div class="doubt-box">待確認：${esc(i.doubt)}</div>` : ''}</div>`;
+  }
+  function openSim(id) {
+    const i = byId[id]; if (!i) return;
+    $('sim-title').textContent = simLabel(i);
+    $('sim-body').innerHTML = simCard(i);
+    $('sim-body').scrollTop = 0;
+    if (dlg && dlg.el === $('dlg-sim')) { $('sim-close').focus(); return; } // 已經開著：換內容就好
+    openDlg($('dlg-sim'), $('sim-close'));
   }
   function card(i, pos) {
     const g = graded[i.id];
@@ -220,7 +287,7 @@
     if (reveal) {
       const steps = i.explanation.filter((s) => s.label !== '答案').map((s) => `<div class="step"><b>${esc(s.label)}</b><div>${esc(s.text)}</div></div>`).join('');
       exp = `<div class="exp"><div class="ans">官方答案：${esc(i.answer)}${i.answer_note ? `<span class="ans-note">（${esc(i.answer_note)}）</span>` : ''}</div>${steps}
-        ${i.doubt ? `<div class="doubt-box">待確認：${esc(i.doubt)}</div>` : ''}</div>`;
+        ${i.doubt ? `<div class="doubt-box">待確認：${esc(i.doubt)}</div>` : ''}${topicHtml(i)}</div>`;
       actions = `<div class="actions">
         <button class="primary" data-act="toggle" aria-expanded="${!!g}">${g ? '收起解析' : '看答案與解析'}</button>
         <button data-act="copy">複製整題解析（圖片）</button>
@@ -259,9 +326,11 @@
     }
     let html = '<p class="pick-hint">用上面的年度、次別、科目篩選卷，按卷上的「開始」才會進題目。也可以用「作答」「標記」「只看待確認」或搜尋挑題，再按下面的「開始這組」。</p>';
     if (f.st || f.mk || f.d || f.t) {
-      const n = idsFor(f).length;
-      const desc = [f.st && $('f-state').selectedOptions[0].textContent, f.mk && $('f-mark').selectedOptions[0].textContent, f.d && '待確認', f.t && `搜尋「${f.t}」`].filter(Boolean).join('・');
-      html += `<div class="setstart"><span>${esc(desc)}：符合 ${n} 題${n > PAGE ? `（每組 ${PAGE} 題）` : ''}</span>`
+      const cnt = {};
+      const n = idsFor(f, cnt).length;
+      const desc = [f.t && '全部卷', f.st && $('f-state').selectedOptions[0].textContent, f.mk && $('f-mark').selectedOptions[0].textContent, f.d && '待確認', f.t && `搜尋「${f.t}」`].filter(Boolean).join('・');
+      const how = f.t && cnt.near ? '（沒有完全相同的字，列出字依序出現的題目）' : '';
+      html += `<div class="setstart"><span>${esc(desc)}：符合 ${n} 題${how}${n > PAGE ? `，每組 ${PAGE} 題` : ''}</span>`
         + (n ? '<button type="button" class="primary" data-open-set="1">開始這組</button>' : '') + '</div>';
     }
     html += '<div class="papers">';
@@ -353,12 +422,12 @@
   function saveView() { const f = filters(); store(VKEY, { y: f.y, e: f.e, s: f.s, qi, open: opened && !!(f.y && f.e && f.s) && !(f.st || f.mk || f.d || f.t) }); }
   function render() {
     syncModeButtons();
-    cur = statsOpen ? null : currentSet();
+    cur = (statsOpen || trendOpen) ? null : currentSet();
     saveView();
-    if (statsOpen) {
+    if (statsOpen || trendOpen) {
       document.body.classList.remove('running');
       $('runbar').hidden = true; $('full-head').hidden = false; $('result').hidden = true; $('qnav').hidden = true;
-      $('list').innerHTML = statsHtml();
+      $('list').innerHTML = trendOpen ? trendHtml() : statsHtml();
       updateStats(); pauseTimers();
       return;
     }
@@ -385,7 +454,7 @@
     updateBar(); updateStats(); syncTimer();
   }
   function refilter() { page = 0; qi = 0; graded = {}; $('result').hidden = true; render(); window.scrollTo(0, 0); }
-  const filterChanged = () => { opened = false; statsOpen = false; refilter(); }; // 篩選只過濾卷清單，不會自己進題目
+  const filterChanged = () => { opened = false; statsOpen = false; trendOpen = false; topicF = ''; refilter(); }; // 篩選只過濾卷清單，不會自己進題目
   ['f-year', 'f-exam', 'f-subject', 'f-state', 'f-mark', 'f-doubt'].forEach((id) => $(id).addEventListener('change', filterChanged));
   let tmr = 0;
   $('f-text').addEventListener('input', () => { clearTimeout(tmr); tmr = setTimeout(filterChanged, 300); });
@@ -462,8 +531,76 @@
     h += `<p class="st-note">這些統計只存在這台裝置的這個瀏覽器，可以在「作答紀錄」裡備份。加入總整理以前交的卷只有對錯紀錄，沒有用時。</p></section>`;
     return h;
   }
-  function openStats() { statsOpen = true; opened = false; render(); window.scrollTo(0, 0); const t = $('st-title'); if (t) { t.tabIndex = -1; t.focus(); } }
+  function openStats() { statsOpen = true; trendOpen = false; opened = false; render(); window.scrollTo(0, 0); const t = $('st-title'); if (t) { t.tabIndex = -1; t.focus(); } }
   $('stats-btn').onclick = openStats;
+
+  // ---------- 考點趨勢：每次考試各考點出了幾題 ----------
+  const examKeys = uniq(items.map((i) => `${i.year}-${i.exam}`)).sort((a, b) => { const [ay, ae] = a.split('-').map(Number), [by, be] = b.split('-').map(Number); return ay - by || ae - be; });
+  const SUBJ_PREFIX = ['B', 'P', 'E', 'D', 'T', 'N'];
+  let trendData = null;
+  function buildTrend() {
+    if (trendData) return trendData;
+    const cnt = {}, papers = {}; // cnt[code][exam]；papers[科目字首] = 收錄了幾次考試
+    for (const i of items) {
+      const c = TOP.labels[i.id]; if (!c) continue;
+      const k = `${i.year}-${i.exam}`;
+      for (const key of c.length > 3 ? [c, c.slice(0, 3)] : [c]) { const r = cnt[key] || (cnt[key] = {}); r[k] = (r[k] || 0) + 1; }
+      (papers[c[0]] || (papers[c[0]] = new Set())).add(k);
+    }
+    return (trendData = { cnt, papers });
+  }
+  const sumRow = (r) => Object.values(r || {}).reduce((a, b) => a + b, 0);
+  const bigName = (c) => (TOP.names[c] || TOP.names[Object.keys(TOP.names).find((k) => k.startsWith(c))] || c).split('・')[0];
+  function trendHtml() {
+    const { cnt, papers } = buildTrend();
+    const pre = SUBJ_PREFIX[trendSubj];
+    const subjName = short(subjects[trendSubj] || '');
+    const exams = examKeys.filter((k) => papers[pre] && papers[pre].has(k));
+    const nEx = exams.length || 1;
+    const codes = Object.keys(cnt).filter((c) => c[0] === pre).sort();
+    const bigs = codes.filter((c) => c.length === 3);
+    const max = Math.max(1, ...codes.map((c) => Math.max(...exams.map((k) => (cnt[c] && cnt[c][k]) || 0))));
+    const head = exams.map((k) => { const [y, e] = k.split('-'); return `<th scope="col"><span>${y}</span><span>${e === '1' ? '一' : '二'}</span></th>`; }).join('');
+    const row = (c, sub) => {
+      const r = cnt[c] || {}, tot = sumRow(r);
+      const cells = exams.map((k) => { const v = r[k] || 0; return `<td class="hm" style="--h:${(v / max).toFixed(2)}">${v || ''}</td>`; }).join('');
+      const name = sub ? (TOP.names[c] || c).split('・')[1] || c : bigName(c);
+      return `<tr class="${sub ? 'sub' : 'big'}"><th scope="row">${sub ? '<span aria-hidden="true">└ </span>' : ''}${esc(name)}</th>${cells}
+        <td class="tot">${tot}</td><td class="avg">${(tot / nEx).toFixed(1)}</td>
+        <td><button type="button" class="quiet tlink" data-topic="${esc(c)}" aria-label="看「${esc(name)}」的 ${tot} 題">看題目</button></td></tr>`;
+    };
+    let rows = '';
+    for (const b of bigs) {
+      rows += row(b, false);
+      const subs = codes.filter((c) => c.length > 3 && c.startsWith(b));
+      for (const s of subs) rows += row(s, true);
+    }
+    // TOP 20：全部科目、以最細的考點排
+    const leaves = Object.keys(cnt).filter((c) => !Object.keys(cnt).some((x) => x !== c && x.startsWith(c)));
+    const top = leaves.map((c) => { const ex = papers[c[0]] ? papers[c[0]].size : 1; const t = sumRow(cnt[c]); return { c, t, avg: t / ex, ex }; })
+      .sort((a, b) => b.avg - a.avg || b.t - a.t).slice(0, 20);
+    const recent = examKeys.slice(-4);
+    const tabs = SUBJ_PREFIX.map((p, n) => `<button type="button" data-tsub="${n}" aria-pressed="${n === trendSubj}">${esc(short(subjects[n] || ''))}</button>`).join('');
+    return `<section class="stats trend" aria-labelledby="tr-title">
+      <div class="st-head"><h2 id="tr-title">考點趨勢</h2><button type="button" id="tr-back" class="quiet">← 回選卷頁</button></div>
+      <p class="st-note">統計 109–115 年共 ${examKeys.length} 次考試、每題一個主考點。111 年第一次的治療卷尚未收錄，治療科少算這一次。數字是題數，顏色越深出越多。</p>
+      <h3>最常考 TOP 20（全部科目，按每次考試平均題數）</h3>
+      <div class="scroll"><table class="st-table top20">
+        <thead><tr><th scope="col">名次</th><th scope="col">科目</th><th scope="col">考點</th><th scope="col">每次平均</th><th scope="col">合計</th><th scope="col">最近四次（${recent.join('、')}）</th><th scope="col"><span class="sr">看題目</span></th></tr></thead><tbody>
+        ${top.map((x, n) => `<tr><td>${n + 1}</td><td>${esc(short(subjects[SUBJ_PREFIX.indexOf(x.c[0])] || ''))}</td><th scope="row">${esc(topicName(x.c) || x.c)}</th>
+          <td>${x.avg.toFixed(1)} 題</td><td>${x.t}</td><td>${recent.map((k) => (cnt[x.c][k] || 0)).join('・')}</td>
+          <td><button type="button" class="quiet tlink" data-topic="${esc(x.c)}" aria-label="看「${esc(topicName(x.c))}」的 ${x.t} 題">看題目</button></td></tr>`).join('')}
+      </tbody></table></div>
+      <h3>各科逐次題數</h3>
+      <div class="tsub" role="group" aria-label="選科目">${tabs}</div>
+      <div class="scroll"><table class="st-table heat" aria-label="${esc(subjName)} 各考點逐次題數">
+        <thead><tr><th scope="col">${esc(subjName)}</th>${head}<th scope="col">合計</th><th scope="col">每次平均</th><th scope="col"><span class="sr">看題目</span></th></tr></thead>
+        <tbody>${rows}</tbody></table></div>
+      <p class="st-note">按「看題目」會把 109–115 年這個考點的所有題目排在一起，可以照平常一樣作答或看解析。</p></section>`;
+  }
+  function openTrend() { trendOpen = true; statsOpen = false; opened = false; render(); window.scrollTo(0, 0); const t = $('tr-title'); if (t) { t.tabIndex = -1; t.focus(); } }
+  $('trend-btn').onclick = openTrend;
+  $('sim-close').onclick = closeDlg;
 
   // ---------- 題目切換、答題總覽 ----------
   function go(n, focusOpt) {
@@ -512,6 +649,15 @@
 
   $('list').addEventListener('click', (ev) => {
     if (ev.target.closest('#st-back')) { statsOpen = false; render(); window.scrollTo(0, 0); const b = $('stats-btn'); if (b) b.focus(); return; }
+    if (ev.target.closest('#tr-back')) { trendOpen = false; render(); window.scrollTo(0, 0); const b = $('trend-btn'); if (b) b.focus(); return; }
+    const ts = ev.target.closest('button[data-tsub]');
+    if (ts) { trendSubj = Number(ts.dataset.tsub); render(); const b = $('list').querySelector(`button[data-tsub="${trendSubj}"]`); if (b) b.focus(); return; }
+    const tp = ev.target.closest('button[data-topic]');
+    if (tp) {
+      ['f-year', 'f-exam', 'f-subject', 'f-state', 'f-mark'].forEach((id) => { $(id).value = ''; });
+      $('f-doubt').checked = false; $('f-text').value = '';
+      topicF = tp.dataset.topic; trendOpen = false; opened = true; refilter(); focusFirst(); return;
+    }
     const pb = ev.target.closest('button.paper');
     if (pb) {
       $('f-year').value = pb.dataset.y; $('f-exam').value = pb.dataset.e; $('f-subject').value = pb.dataset.s;
@@ -525,7 +671,8 @@
   function focusFirst() { const c = $('list').querySelector('.card .qlabel'); if (c) c.focus({ preventScroll: true }); }
   $('rb-back').onclick = () => {
     // 回選卷頁：篩選條件保留；還沒交卷的選擇和標記仍然存著
-    opened = false; refilter();
+    const fromTopic = !!topicF; topicF = '';
+    opened = false; if (fromTopic) { trendOpen = true; render(); window.scrollTo(0, 0); return; } refilter();
     const first = $('list').querySelector('[data-open-set], button.paper'); if (first) first.focus();
   };
 
@@ -641,6 +788,7 @@
     const act = btn.dataset.act;
     if (act === 'pick') { pick(cardEl, item, btn.dataset.k); return; }
     if (act === 'mark') { toggleMark(btn, item); return; }
+    if (act === 'sim') { openSim(btn.dataset.sim); return; }
     if (act === 'toggle') {
       const on = !cardEl.classList.contains('show');
       cardEl.classList.toggle('show', on); btn.textContent = on ? '收起解析' : '看答案與解析'; btn.setAttribute('aria-expanded', on);

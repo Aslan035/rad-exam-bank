@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="only light">
 <title>醫事放射師國考題庫</title>
-<meta name="claude:search" content="A prototype question bank for the Taiwan medical radiation technologist licensing exam. Pick a year, sitting and subject to open one 80-question paper. In practice mode you see one question at a time with previous and next buttons, an overview of all question numbers, a summary page with practice counts, accuracy and average time per subject, three marks for unsure or tricky questions and adjustable text size, then hand in the whole paper to be graded; in reading mode you open the official answer and step-by-step explanation directly, with buttons to copy the whole card as an image or save it. Wrong answers are kept in a mistake list on this device. Similar to a past-paper practice site.">
+<meta name="claude:search" content="A prototype question bank for the Taiwan medical radiation technologist licensing exam. Pick a year, sitting and subject to open one 80-question paper. In practice mode you see one question at a time with previous and next buttons, an overview of all question numbers, a summary page with practice counts, accuracy and average time per subject, three marks for unsure or tricky questions, a button to report a mistake in a question and adjustable text size, then hand in the whole paper to be graded; in reading mode you open the official answer and step-by-step explanation directly, with buttons to copy the whole card as an image or save it. Wrong answers are kept in a mistake list on this device. Similar to a past-paper practice site.">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -37,9 +38,9 @@
         <option value="n">■ 完全不會</option>
       </select></label>
       <label><input type="checkbox" id="f-doubt"> 只看待確認</label>
-      <input type="search" id="f-text" placeholder="搜尋題目文字（至少 2 個字）" aria-label="搜尋題目文字">
+      <input type="search" id="f-text" placeholder="搜尋全部卷的題目和選項，可用空白分開多個詞" aria-label="搜尋全部卷的題目和選項">
     </div>
-    <div class="statbar"><span id="stats"></span> <button id="stats-btn" type="button" class="primary-soft">總整理</button> <button id="rec-btn" type="button">作答紀錄</button>
+    <div class="statbar"><span id="stats"></span> <button id="stats-btn" type="button" class="primary-soft">總整理</button> <button id="trend-btn" type="button" class="primary-soft">考點趨勢</button> <button id="rec-btn" type="button">作答紀錄</button>
       <span class="fontctl" role="group" aria-label="字級"><span>字級</span><button type="button" data-fs="-1" aria-label="字縮小">A−</button><button type="button" data-fs="1" aria-label="字放大">A＋</button></span></div>
   </div>
   <div id="runbar" hidden>
@@ -130,6 +131,14 @@
 </div>
 
 <!-- 存圖、複製圖片的備用視窗 -->
+<div id="dlg-sim" class="overlay" hidden>
+  <div class="modal-box simbox" role="dialog" aria-modal="true" aria-labelledby="sim-title">
+    <h2 id="sim-title"></h2>
+    <div id="sim-body" class="simbody"></div>
+    <div class="rec-actions"><button type="button" id="sim-close">關閉</button></div>
+  </div>
+</div>
+
 <div id="modal" class="overlay" hidden>
   <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modal-msg">
     <p id="modal-msg"></p>
@@ -140,6 +149,7 @@
 
 <script src="data.js"></script>
 <script src="render.js"></script>
+<script src="topics.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
