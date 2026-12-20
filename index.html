@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>醫事放射師國考題庫</title>
+<meta name="claude:search" content="A prototype question bank for the Taiwan medical radiation technologist licensing exam. Pick a year, sitting and subject to open one 80-question paper. In practice mode you see one question at a time with previous and next buttons, an overview of all question numbers, a summary page with practice counts, accuracy and average time per subject, three marks for unsure or tricky questions and adjustable text size, then hand in the whole paper to be graded; in reading mode you open the official answer and step-by-step explanation directly, with buttons to copy the whole card as an image or save it. Wrong answers are kept in a mistake list on this device. Similar to a past-paper practice site.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="top">
+  <div id="full-head">
+    <div class="headrow">
+      <h1>醫事放射師國考題庫</h1>
+      <div class="modes" role="group" aria-label="模式">
+        <button type="button" data-mode="practice">作答（交卷後批改）</button>
+        <button type="button" data-mode="read">直接看解析</button>
+      </div>
+    </div>
+    <div class="filters">
+      <label>年度 <select id="f-year"></select></label>
+      <label>次別 <select id="f-exam"></select></label>
+      <label>科目 <select id="f-subject"></select></label>
+      <label>作答 <select id="f-state">
+        <option value="">全部</option>
+        <option value="new">還沒做過</option>
+        <option value="book">錯題本</option>
+        <option value="ever">曾經答錯</option>
+        <option value="twice">答錯 2 次以上</option>
+        <option value="ok">最近一次答對</option>
+      </select></label>
+      <label>標記 <select id="f-mark">
+        <option value="">全部</option>
+        <option value="any">有任何標記</option>
+        <option value="u">▲ 不確定</option>
+        <option value="r">● 需重算</option>
+        <option value="n">■ 完全不會</option>
+      </select></label>
+      <label><input type="checkbox" id="f-doubt"> 只看待確認</label>
+      <input type="search" id="f-text" placeholder="搜尋題目文字（至少 2 個字）" aria-label="搜尋題目文字">
+    </div>
+    <div class="statbar"><span id="stats"></span> <button id="stats-btn" type="button" class="primary-soft">總整理</button> <button id="rec-btn" type="button">作答紀錄</button>
+      <span class="fontctl" role="group" aria-label="字級"><span>字級</span><button type="button" data-fs="-1" aria-label="字縮小">A−</button><button type="button" data-fs="1" aria-label="字放大">A＋</button></span></div>
+  </div>
+  <div id="runbar" hidden>
+    <button type="button" id="rb-back" class="quiet">← 回選卷頁</button>
+    <span id="rb-title"></span>
+    <span id="rb-prog" aria-live="polite"></span>
+    <span id="rb-time" role="timer" aria-label="測驗時間" hidden></span>
+    <button type="button" id="rb-map" class="quiet">答題總覽</button>
+    <span class="fontctl" role="group" aria-label="字級"><button type="button" data-fs="-1" aria-label="字縮小">A−</button><button type="button" data-fs="1" aria-label="字放大">A＋</button></span>
+    <div class="modes small" role="group" aria-label="模式">
+      <button type="button" data-mode="practice">作答</button>
+      <button type="button" data-mode="read">看解析</button>
+    </div>
+    <button type="button" id="rb-submit" class="primary">交卷</button>
+  </div>
+</header>
+
+<div id="result" hidden>
+  <p id="result-text"></p>
+  <button type="button" id="new-round" class="primary">再做一次這份</button>
+</div>
+
+<main id="list"></main>
+
+<!-- 作答模式一次一題：上一題、下一題 -->
+<nav id="qnav" aria-label="切換題目" hidden>
+  <button type="button" id="qn-prev">← 上一題</button>
+  <button type="button" id="qn-map" class="quiet">第 <span id="qn-pos"></span> 題・答題總覽</button>
+  <button type="button" id="qn-next">下一題 →</button>
+</nav>
+
+<!-- 答題總覽 -->
+<div id="dlg-map" class="overlay" hidden>
+  <div class="modal-box map-box" role="dialog" aria-modal="true" aria-labelledby="map-title">
+    <h2 id="map-title">答題總覽</h2>
+    <p class="legend"><span class="lg done">已作答</span><span class="lg todo">未作答</span><span class="lg ok">答對</span><span class="lg bad">答錯</span>
+      <span><b class="mk u">▲</b>不確定</span><span><b class="mk r">●</b>需重算</span><span><b class="mk n">■</b>完全不會</span></p>
+    <p id="map-sum"></p>
+    <div id="map-grid" class="mapgrid"></div>
+    <div class="rec-actions"><button type="button" id="map-close">關閉</button></div>
+  </div>
+</div>
+
+<!-- 交卷前提醒 -->
+<div id="dlg-submit" class="overlay" hidden>
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="ds-title">
+    <h2 id="ds-title"></h2>
+    <p id="ds-text">沒寫的題目交卷時算答錯，會收進錯題本。點題號可以直接跳去作答。</p>
+    <div id="ds-jump" class="jumps"></div>
+    <div class="rec-actions">
+      <button type="button" id="ds-back">回去作答</button>
+      <button type="button" id="ds-go" class="primary">仍要交卷</button>
+    </div>
+  </div>
+</div>
+
+<!-- 作答到一半切去看解析 -->
+<div id="dlg-switch" class="overlay" hidden>
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="dw-title">
+    <h2 id="dw-title">這份卷要先交嗎？</h2>
+    <p>看解析會看到答案。先交卷，這次的成績才會記進作答紀錄和錯題本。</p>
+    <div class="rec-actions">
+      <button type="button" id="dw-submit" class="primary">先交卷再看解析</button>
+      <button type="button" id="dw-keep">不交，保留作答去看解析</button>
+      <button type="button" id="dw-cancel">取消</button>
+    </div>
+  </div>
+</div>
+
+<!-- 作答紀錄 -->
+<div id="rec" class="overlay" hidden>
+  <div class="modal-box rec-box" role="dialog" aria-modal="true" aria-labelledby="rec-title">
+    <h2 id="rec-title">作答紀錄</h2>
+    <p id="rec-sum"></p>
+    <p class="note">錯題本的題目要連續答對 2 次才會移出。紀錄只存在這台裝置的這個瀏覽器，換裝置、清除瀏覽器資料或用無痕模式會看不到，想保留可以先備份。</p>
+    <div class="rec-actions">
+      <button id="rec-copy" type="button">複製備份文字</button>
+      <button id="rec-restore" type="button">貼上還原</button>
+      <button id="rec-clear" type="button" class="danger">清除全部紀錄</button>
+    </div>
+    <textarea id="rec-text" rows="4" aria-label="備份文字" placeholder="把之前複製的備份文字貼在這裡，再按「確定還原」" hidden></textarea>
+    <div class="rec-actions">
+      <button id="rec-restore-ok" type="button" hidden>確定還原</button>
+      <button id="rec-clear-ok" type="button" class="danger" hidden>確定清除作答紀錄和標記（無法復原）</button>
+      <button id="rec-close" type="button">關閉</button>
+    </div>
+  </div>
+</div>
+
+<!-- 存圖、複製圖片的備用視窗 -->
+<div id="modal" class="overlay" hidden>
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modal-msg">
+    <p id="modal-msg"></p>
+    <img id="modal-img" alt="這題的解析圖片">
+    <button id="modal-close" type="button">關閉</button>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script src="render.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
