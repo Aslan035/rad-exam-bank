@@ -6,7 +6,7 @@
   const PAGE = 80;
   const SUBJECT_ORDER = ['基礎醫學', '醫學物理學與輻射安全', '放射線器材學', '放射線診斷原理與技術學', '放射線治療原理與技術學', '核子醫學診療原理與技術學'];
   const subjRank = (s) => { const n = SUBJECT_ORDER.findIndex((o) => s.startsWith(o)); return n < 0 ? 99 : n; };
-  const MISSING = [{ year: 111, exam: 1, subject: '放射線治療原理與技術學' }];
+  const MISSING = [];
   const MARKS = [{ k: 'u', icon: '▲', name: '不確定' }, { k: 'r', icon: '●', name: '需重算' }, { k: 'n', icon: '■', name: '完全不會' }];
   const FONT_SIZES = [15, 17, 19, 22, 25];
 
@@ -248,7 +248,7 @@
     const sims = (simOf[i.id] || []).map((id) => byId[id]).sort((a, b) => b.year - a.year || b.exam - a.exam);
     const list = sims.length
       ? `<ul class="simlist">${sims.map((x) => `<li><button type="button" class="simbtn" data-act="sim" data-sim="${esc(x.id)}">${esc(simLabel(x))}</button></li>`).join('')}</ul>`
-      : '<p class="sim-none">歷年沒有考同一個觀念的題。</p>';
+      : `<p class="sim-none">${i.id.startsWith('111-1-0604') ? '這份卷還沒整理歷年同類題。' : '歷年沒有考同一個觀念的題。'}</p>`; // 111-1 治療卷較晚補上，topics.js 的 clusters 補完後拿掉這個判斷
     return `<div class="topicbox"><div class="topic-line"><b>考點</b><span>${esc(topicName(c))}</span></div>
       <div class="sim-head"><b>歷年同類題</b>${sims.length ? `<span>${sims.length} 題，點了可以直接看題目和解析</span>` : ''}</div>${list}</div>`;
   }
@@ -583,7 +583,7 @@
     const tabs = SUBJ_PREFIX.map((p, n) => `<button type="button" data-tsub="${n}" aria-pressed="${n === trendSubj}">${esc(short(subjects[n] || ''))}</button>`).join('');
     return `<section class="stats trend" aria-labelledby="tr-title">
       <div class="st-head"><h2 id="tr-title">考點趨勢</h2><button type="button" id="tr-back" class="quiet">← 回選卷頁</button></div>
-      <p class="st-note">統計 109–115 年共 ${examKeys.length} 次考試、每題一個主考點。111 年第一次的治療卷尚未收錄，治療科少算這一次。數字是題數，顏色越深出越多。</p>
+      <p class="st-note">統計 109–115 年共 ${examKeys.length} 次考試、每題一個主考點。數字是題數，顏色越深出越多。</p>
       <h3>最常考 TOP 20（全部科目，按每次考試平均題數）</h3>
       <div class="scroll"><table class="st-table top20">
         <thead><tr><th scope="col">名次</th><th scope="col">科目</th><th scope="col">考點</th><th scope="col">每次平均</th><th scope="col">合計</th><th scope="col">最近四次（${recent.join('、')}）</th><th scope="col"><span class="sr">看題目</span></th></tr></thead><tbody>
