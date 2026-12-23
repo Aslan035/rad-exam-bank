@@ -248,7 +248,7 @@
     const sims = (simOf[i.id] || []).map((id) => byId[id]).sort((a, b) => b.year - a.year || b.exam - a.exam);
     const list = sims.length
       ? `<ul class="simlist">${sims.map((x) => `<li><button type="button" class="simbtn" data-act="sim" data-sim="${esc(x.id)}">${esc(simLabel(x))}</button></li>`).join('')}</ul>`
-      : `<p class="sim-none">${i.year < 109 || i.id.startsWith('111-1-0604') ? '這份卷還沒整理歷年同類題。' : '109–115 年沒有考同一個觀念的題。'}</p>`; // 105–108 年和 111-1 治療卷較晚補上，topics.js 的 clusters 補完後拿掉這個判斷
+      : `<p class="sim-none">105–115 年沒有考同一個觀念的題。</p>`;
     return `<div class="topicbox"><div class="topic-line"><b>考點</b><span>${esc(topicName(c))}</span></div>
       <div class="sim-head"><b>歷年同類題</b>${sims.length ? `<span>${sims.length} 題，點了可以直接看題目和解析</span>` : ''}</div>${list}</div>`;
   }
