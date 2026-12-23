@@ -7,6 +7,10 @@
 <title>醫事放射師國考題庫</title>
 <meta name="claude:search" content="A prototype question bank for the Taiwan medical radiation technologist licensing exam. Pick a year, sitting and subject to open one 80-question paper. In practice mode you see one question at a time with previous and next buttons, an overview of all question numbers, a summary page with practice counts, accuracy and average time per subject, three marks for unsure or tricky questions, a button to report a mistake in a question and adjustable text size, then hand in the whole paper to be graded; in reading mode you open the official answer and step-by-step explanation directly, with buttons to copy the whole card as an image or save it. Wrong answers are kept in a mistake list on this device. Similar to a past-paper practice site.">
 <link rel="stylesheet" href="style.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="放射師題庫">
 </head>
 <body>
 <header id="top">
@@ -62,6 +66,21 @@
   <p id="result-text"></p>
   <button type="button" id="new-round" class="primary">再做一次這份</button>
 </div>
+
+<!-- 只有 iPhone、iPad 的瀏覽器看得到；從主畫面打開就不顯示 -->
+<aside id="ios-tip" aria-label="iPhone 保留紀錄的方法" hidden>
+  <details>
+    <summary>iPhone、iPad 避免紀錄不見的方法</summary>
+    <p>Safari 太久沒開這個網站，會自動清掉錯題本和成績。從主畫面打開就不受影響，只要設定一次：</p>
+    <ol>
+      <li>從 LINE 等 App 點進來的，先改用 Safari 打開。</li>
+      <li>已經做過題的，先按上面的「作答紀錄」→「複製備份文字」。</li>
+      <li>按 Safari 的「分享」（可能收在「⋯」裡）→「加入主畫面」。有「網頁 App」開關的話，保持打開。</li>
+      <li>以後都從主畫面的圖示打開。有備份的，第一次打開時到「作答紀錄」按「貼上還原」。</li>
+    </ol>
+  </details>
+  <button type="button" id="ios-tip-x">不再顯示</button>
+</aside>
 
 <main id="list"></main>
 

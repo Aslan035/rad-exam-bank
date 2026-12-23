@@ -43,6 +43,13 @@ h1 { font-size:20px; margin:0; }
 
 /* 選卷畫面 */
 main { max-width:900px; margin:0 auto; padding:12px; }
+#ios-tip { max-width:876px; margin:12px auto 0; padding:4px 14px 12px; background:#fff; border:1px solid var(--line); border-radius:8px; font-size:16px; line-height:1.6; }
+#ios-tip summary { padding:10px 0; min-height:44px; font-weight:600; cursor:pointer; }
+#ios-tip ol { padding-left:1.4em; }
+#ios-tip li { margin-bottom:6px; }
+#ios-tip button { font-size:16px; padding:8px 14px; min-height:44px; border-radius:8px; border:1px solid var(--line); background:#fff; color:var(--fg); }
+#ios-tip[hidden], .running #ios-tip { display:none; }
+@media (max-width:900px) { #ios-tip { margin:12px 12px 0; } }
 .pick-hint { color:var(--muted); font-size:16px; }
 .pgroup { font-size:17px; margin:18px 0 8px; }
 .pgrid { display:grid; grid-template-columns:repeat(auto-fill, minmax(200px, 1fr)); gap:10px; }

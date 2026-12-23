@@ -885,6 +885,11 @@
   $('rec-clear').onclick = () => { recReset(); $('rec-clear-ok').hidden = false; $('rec-clear-ok').focus(); };
   $('rec-clear-ok').onclick = () => { rec = { v: 1, q: {} }; marks = {}; sessions = []; saveRec(); saveMarks(); saveSessions(); closeDlg(); render(); toast('已清除作答紀錄、標記和總整理'); };
 
+  // ---------- iPhone 提示：navigator.standalone 只有 iPhone、iPad 有，從主畫面打開時是 true ----------
+  // rt-bank-iostip-v1：按過「不再顯示」
+  $('ios-tip').hidden = navigator.standalone !== false || !!load('rt-bank-iostip-v1', 0);
+  $('ios-tip-x').onclick = () => { $('ios-tip').hidden = true; store('rt-bank-iostip-v1', 1); };
+
   // ---------- 開始：回到上次開的卷和題目 ----------
   const v = load(VKEY, {});
   if (v && typeof v === 'object') {
