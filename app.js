@@ -197,7 +197,7 @@
     if (isPaper && !extra) title = `${examName(f.y, f.e)}・${short(f.s)}`;
     else {
       const parts = [];
-      if (topicF) parts.push(`考點：${topicName(topicF) || topicF}（109–115 年）`);
+      if (topicF) parts.push(`考點：${topicName(topicF) || topicF}（105–115 年）`);
       if (f.t) parts.push('全部卷');
       else { if (f.y) parts.push(f.y + ' 年'); if (f.e) parts.push(Number(f.e) === 1 ? '第一次' : '第二次'); if (f.s) parts.push(short(f.s)); }
       if (f.st) parts.push($('f-state').selectedOptions[0].textContent);
@@ -248,7 +248,7 @@
     const sims = (simOf[i.id] || []).map((id) => byId[id]).sort((a, b) => b.year - a.year || b.exam - a.exam);
     const list = sims.length
       ? `<ul class="simlist">${sims.map((x) => `<li><button type="button" class="simbtn" data-act="sim" data-sim="${esc(x.id)}">${esc(simLabel(x))}</button></li>`).join('')}</ul>`
-      : `<p class="sim-none">${i.id.startsWith('111-1-0604') ? '這份卷還沒整理歷年同類題。' : '歷年沒有考同一個觀念的題。'}</p>`; // 111-1 治療卷較晚補上，topics.js 的 clusters 補完後拿掉這個判斷
+      : `<p class="sim-none">${i.year < 109 || i.id.startsWith('111-1-0604') ? '這份卷還沒整理歷年同類題。' : '109–115 年沒有考同一個觀念的題。'}</p>`; // 105–108 年和 111-1 治療卷較晚補上，topics.js 的 clusters 補完後拿掉這個判斷
     return `<div class="topicbox"><div class="topic-line"><b>考點</b><span>${esc(topicName(c))}</span></div>
       <div class="sim-head"><b>歷年同類題</b>${sims.length ? `<span>${sims.length} 題，點了可以直接看題目和解析</span>` : ''}</div>${list}</div>`;
   }
@@ -583,7 +583,7 @@
     const tabs = SUBJ_PREFIX.map((p, n) => `<button type="button" data-tsub="${n}" aria-pressed="${n === trendSubj}">${esc(short(subjects[n] || ''))}</button>`).join('');
     return `<section class="stats trend" aria-labelledby="tr-title">
       <div class="st-head"><h2 id="tr-title">考點趨勢</h2><button type="button" id="tr-back" class="quiet">← 回選卷頁</button></div>
-      <p class="st-note">統計 109–115 年共 ${examKeys.length} 次考試、每題一個主考點。數字是題數，顏色越深出越多。</p>
+      <p class="st-note">統計 105–115 年共 ${examKeys.length} 次考試、每題一個主考點。數字是題數，顏色越深出越多。</p>
       <h3>最常考 TOP 20（全部科目，按每次考試平均題數）</h3>
       <div class="scroll"><table class="st-table top20">
         <thead><tr><th scope="col">名次</th><th scope="col">科目</th><th scope="col">考點</th><th scope="col">每次平均</th><th scope="col">合計</th><th scope="col">最近四次（${recent.join('、')}）</th><th scope="col"><span class="sr">看題目</span></th></tr></thead><tbody>
@@ -596,7 +596,7 @@
       <div class="scroll"><table class="st-table heat" aria-label="${esc(subjName)} 各考點逐次題數">
         <thead><tr><th scope="col">${esc(subjName)}</th>${head}<th scope="col">合計</th><th scope="col">每次平均</th><th scope="col"><span class="sr">看題目</span></th></tr></thead>
         <tbody>${rows}</tbody></table></div>
-      <p class="st-note">按「看題目」會把 109–115 年這個考點的所有題目排在一起，可以照平常一樣作答或看解析。</p></section>`;
+      <p class="st-note">按「看題目」會把 105–115 年這個考點的所有題目排在一起，可以照平常一樣作答或看解析。</p></section>`;
   }
   function openTrend() { trendOpen = true; statsOpen = false; opened = false; render(); window.scrollTo(0, 0); const t = $('tr-title'); if (t) { t.tabIndex = -1; t.focus(); } }
   $('trend-btn').onclick = openTrend;
