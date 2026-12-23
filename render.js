@@ -62,7 +62,7 @@
       block(s.text, 27, 400, '#1d2433', 12, 8);
     }
     if (item.doubt) block(`待確認：${item.doubt}`, 24, 400, '#b26a00', 10);
-    block('資料來源：考選部考畢試題（試題與答案）；解析為自行撰寫，僅供讀書參考。', 20, 400, '#8a93a3', 0);
+    block('資料來源：考選部考畢試題（試題與答案）；解析由作者整理，AI 協助撰寫與驗證，僅供讀書參考。', 20, 400, '#8a93a3', 0);
     const H = y + PAD;
 
     const c = document.createElement('canvas');
