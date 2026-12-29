@@ -252,6 +252,8 @@
     return `<div class="topicbox"><div class="topic-line"><b>考點</b><span>${esc(topicName(c))}</span></div>
       <div class="sim-head"><b>歷年同類題</b>${sims.length ? `<span>${sims.length} 題，點了可以直接看題目和解析</span>` : ''}</div>${list}</div>`;
   }
+  // 解析用的示意圖：和題目附圖（figure）分開，只放在解析裡，免得作答時先看到答案
+  const expFig = (i) => (i.exp_figure ? `<a class="exp-fig" href="${esc(i.exp_figure.src)}" target="_blank" rel="noopener"><img class="fig" loading="lazy" src="${esc(i.exp_figure.src)}" alt="${esc(i.exp_figure.alt)}"><span>點圖看原尺寸</span></a>` : '');
   function simCard(i) {
     const acc = accepted(i);
     const opts = ['A', 'B', 'C', 'D'].map((k) => `<li><span class="opt${acc.has(k) ? ' correct' : ''}"><span class="mark" aria-hidden="true"></span>${k}. ${esc(i.options[k])}</span></li>`).join('');
@@ -259,7 +261,7 @@
     return `<div class="qtext">${esc(i.question)}</div>
       ${i.figure ? `<img class="fig" loading="lazy" src="${esc(i.figure)}" alt="第 ${i.no} 題附圖">` : ''}
       <ol class="opts simopts">${opts}</ol>
-      <div class="exp"><div class="ans">官方答案：${esc(i.answer)}${i.answer_note ? `<span class="ans-note">（${esc(i.answer_note)}）</span>` : ''}</div>${steps}
+      <div class="exp"><div class="ans">官方答案：${esc(i.answer)}${i.answer_note ? `<span class="ans-note">（${esc(i.answer_note)}）</span>` : ''}</div>${steps}${expFig(i)}
       ${i.doubt ? `<div class="doubt-box">待確認：${esc(i.doubt)}</div>` : ''}</div>`;
   }
   function openSim(id) {
@@ -286,7 +288,7 @@
     let exp = '', actions = '';
     if (reveal) {
       const steps = i.explanation.filter((s) => s.label !== '答案').map((s) => `<div class="step"><b>${esc(s.label)}</b><div>${esc(s.text)}</div></div>`).join('');
-      exp = `<div class="exp"><div class="ans">官方答案：${esc(i.answer)}${i.answer_note ? `<span class="ans-note">（${esc(i.answer_note)}）</span>` : ''}</div>${steps}
+      exp = `<div class="exp"><div class="ans">官方答案：${esc(i.answer)}${i.answer_note ? `<span class="ans-note">（${esc(i.answer_note)}）</span>` : ''}</div>${steps}${expFig(i)}
         ${i.doubt ? `<div class="doubt-box">待確認：${esc(i.doubt)}</div>` : ''}${topicHtml(i)}</div>`;
       actions = `<div class="actions">
         <button class="primary" data-act="toggle" aria-expanded="${!!g}">${g ? '收起解析' : '看答案與解析'}</button>

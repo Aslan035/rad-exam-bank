@@ -61,6 +61,11 @@
       block(`【${s.label}】`, 26, 700, '#1b6fd1', 2);
       block(s.text, 27, 400, '#1d2433', 12, 8);
     }
+    const expImg = await loadImg(item.exp_figure && item.exp_figure.src);
+    if (expImg) { // 圖裡有小字，用整個內容寬度，不套題目附圖的 600 高度上限
+      const w = W - PAD * 2, h = Math.round(expImg.height * w / expImg.width);
+      ops.push({ t: 'img', img: expImg, x: PAD, y, w, h }); y += h + 16;
+    }
     if (item.doubt) block(`待確認：${item.doubt}`, 24, 400, '#b26a00', 10);
     block('資料來源：考選部考畢試題（試題與答案）；解析由作者整理，AI 協助撰寫與驗證，僅供讀書參考。', 20, 400, '#8a93a3', 0);
     const H = y + PAD;

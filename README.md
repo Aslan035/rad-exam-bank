@@ -58,4 +58,4 @@
 - `data.js`：題目、答案和解析
 - `topics.js`：考點分類和歷年同類題
 - `app.js`、`render.js`、`style.css`：網頁功能和外觀
-- `figures/`：題目附圖
+- `figures/`：題目附圖；`figures/positioning/` 是解析用的擺位示意圖（人體 GNM Body，Google，Apache 2.0；骨頭 BodyParts3D, © The Database Center for Life Science，CC BY 4.0，皆已修改）

@@ -91,6 +91,8 @@ ol.opts li { padding:0; }
 .exp .step { margin:8px 0; }
 .exp .step b { display:block; color:var(--accent-strong); font-size:15px; }
 .exp .step div { white-space:pre-wrap; }
+.exp-fig { display:block; max-width:540px; margin:8px 0; font-size:14px; }
+.exp-fig .fig { display:block; width:100%; height:auto; margin:0 0 4px; }
 .doubt-box { background:#fff6e5; border:1px solid #f0c674; border-radius:6px; padding:8px; margin-top:8px; font-size:15px; }
 .actions { display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; }
 .actions button { font-size:16px; padding:8px 14px; min-height:44px; border-radius:8px; border:1px solid var(--accent); background:#fff; color:var(--accent-strong); }
