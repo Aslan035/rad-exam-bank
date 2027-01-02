@@ -253,8 +253,8 @@
       <div class="sim-head"><b>歷年同類題</b>${sims.length ? `<span>${sims.length} 題，點了可以直接看題目和解析</span>` : ''}</div>${list}</div>`;
   }
   // 解析用的示意圖：和題目附圖（figure）分開，只放在解析裡，免得作答時先看到答案
-  // 上肢擺位模擬器（simulator/）：只連過去，按了才載入那一頁的檔案
-  const SIM3D = { '108-2-0603-01': 'scaphoid', '108-1-0603-06': 'scaphoid', '107-2-0603-06': 'scaphoid', '105-1-0603-06': 'elbow-lateral', '108-2-0603-03': 'shoulder-ext', '107-1-0603-01': 'shoulder-ext', '115-2-0603-01': 'scapular-y', '113-2-0603-06': 'scapular-y', '111-1-0603-02': 'scapular-y', '109-2-0603-12': 'scapular-y', '106-2-0603-05': 'scapular-y', '110-2-0603-03': 'grashey', '112-2-0603-08': 'garth' };
+  // 擺位模擬器（simulator/）：只連過去，按了才載入那一頁的檔案
+  const SIM3D = { '108-2-0603-01': 'scaphoid', '108-1-0603-06': 'scaphoid', '107-2-0603-06': 'scaphoid', '105-1-0603-06': 'elbow-lateral', '108-2-0603-03': 'shoulder-ext', '107-1-0603-01': 'shoulder-ext', '115-2-0603-01': 'scapular-y', '113-2-0603-06': 'scapular-y', '111-1-0603-02': 'scapular-y', '109-2-0603-12': 'scapular-y', '106-2-0603-05': 'scapular-y', '110-2-0603-03': 'grashey', '112-2-0603-08': 'garth', '109-1-0603-01': 'ankle-mortise', '107-1-0603-05': 'foot-lateral-wb', '110-1-0603-05': 'knee-tunnel', '106-2-0603-01': 'knee-tunnel', '108-1-0603-01': 'patella-skyline', '113-1-0603-04': 'patella-skyline', '114-1-0603-05': 'patella-hughston', '113-2-0603-11': 'patella-inferosuperior', '105-1-0603-01': 'pelvis-ap', '105-2-0603-01': 'pelvis-ap', '107-2-0603-05': 'pelvis-ap', '105-1-0603-10': 'pelvis-inlet', '105-2-0603-02': 'pelvis-outlet', '108-2-0603-02': 'judet-obturator', '106-1-0603-01': 'frog-leg', '105-2-0603-22': 'danelius-miller', '110-1-0603-06': 'sacroiliac-pa', '114-1-0603-06': 'teufel' };
   const sim3d = (i) => (SIM3D[i.id] ? `<a class="sim3d" href="simulator/#${SIM3D[i.id]}" target="_blank" rel="noopener">打開擺位模擬器，轉著看這個擺位</a>` : '');
   const expFig = (i) => (i.exp_figure ? `<a class="exp-fig" href="${esc(i.exp_figure.src)}" target="_blank" rel="noopener"><img class="fig" loading="lazy" src="${esc(i.exp_figure.src)}" alt="${esc(i.exp_figure.alt)}"><span>點圖看原尺寸</span></a>` : '') + sim3d(i);
   function simCard(i) {
