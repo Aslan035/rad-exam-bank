@@ -91,6 +91,9 @@ ol.opts li { padding:0; }
 .exp .step { margin:8px 0; }
 .exp .step b { display:block; color:var(--accent-strong); font-size:15px; }
 .exp .step div { white-space:pre-wrap; }
+.statbar a.navlink, .sim3d { display:inline-flex; align-items:center; font-size:16px; padding:8px 14px; min-height:44px; border-radius:8px; border:1px solid var(--accent); background:#fff; color:var(--accent-strong); text-decoration:none; line-height:1.3; }
+.sim3d { margin:4px 0 8px; }
+.navlink:focus-visible, .sim3d:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
 .exp-fig { display:block; max-width:540px; margin:8px 0; font-size:14px; }
 .exp-fig .fig { display:block; width:100%; height:auto; margin:0 0 4px; }
 .doubt-box { background:#fff6e5; border:1px solid #f0c674; border-radius:6px; padding:8px; margin-top:8px; font-size:15px; }
