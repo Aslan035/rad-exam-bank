@@ -210,7 +210,7 @@ async function mount(host, dir = '') {
     for (const l of labels) {
       const p = l.body ? apply(F.body, l.at) : l.at, k = M[3] * p[0] + M[7] * p[1] + M[11] * p[2] + M[15], x = ((M[0] * p[0] + M[4] * p[1] + M[8] * p[2] + M[12]) / k + 1) / 2 * w, y = (1 - (M[1] * p[0] + M[5] * p[1] + M[9] * p[2] + M[13]) / k) / 2 * h;
       l.e.hidden = (endOn && l.beam) || k <= 0 || x < -20 || x > w + 20 || y < 8 || y > h - 4;
-      if (l.e.hidden) continue; const m = l.e.offsetWidth, d = l.side < 0 ? -m - 14 : l.side > 0 ? 8 : -m / 2, X = Math.max(4, Math.min(w - m - 4, x + d)); let Y = y - 11;
+      if (l.e.hidden) continue; const m = l.e.offsetWidth, d = l.side < 0 ? -m - 14 : l.side > 0 ? 8 : -m / 2, X = Math.max(4, Math.min(w - m - (y < 117 ? 60 : 4), x + d)); let Y = y - 11; /* 右上角留給放大、縮小按鈕 */
       for (let i = 0; i < 6; i++) { const o = put.find(o => X < o[0] + o[2] + 4 && o[0] < X + m + 4 && Math.abs(Y - o[1]) < 21); if (!o) break; Y = o[1] + 21; } /* 疊到別的字就往下讓 */
       put.push([X, Y, m]); l.e.style.transform = `translate(${X.toFixed(1)}px,${Y.toFixed(1)}px)`;
     }
